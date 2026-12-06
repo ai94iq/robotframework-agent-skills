@@ -2,10 +2,10 @@
 name: rf-mind
 description: "Use first, before grep, for exact facts in a Robot Framework test repo: tests for a ticket, keyword definitions, callers, tags, endpoints."
 license: Apache-2.0
-compatibility: Requires Python 3.10+ with robotframework 7 or later, and PyPI access once to install robotframework-mind. Reads the test repo on disk; no network calls.
+compatibility: Requires Python 3.10+ with robotframework 7 or later, and PyPI access once to install robotframework-mind 0.1.8 or later. Reads the test repo on disk; no network calls.
 metadata:
   author: ai94iq
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # robotframework-mind Skill
@@ -27,6 +27,16 @@ The package has no `robot_mind` command. Run it as a module:
 ```bash
 python -m robot_mind --root <repo> <command> <term>
 ```
+
+Run it with a Python that has `robotframework`. Without it the command stops with an ImportError instead of printing `no match`.
+
+For an agent that speaks MCP, install `robotframework-mind[mcp]` and register the read-only server, which binds one repo:
+
+```bash
+claude mcp add robot-mind -- robot-mind-mcp --root <repo>
+```
+
+Its `lookup` tool takes `command` (`ticket`, `kw`, `callers`, `tag` or `find`), `term` and `limit`; `lookup_stats` returns the hit rate.
 
 ## Commands
 
@@ -56,6 +66,7 @@ Open the `file:line` before you edit anything; the index shows where a thing is,
 - On Git Bash (Windows), a term that starts with `/` is rewritten into a Windows path and matches nothing. Run with `MSYS_NO_PATHCONV=1` set for that command, for example `MSYS_NO_PATHCONV=1 python -m robot_mind --root <repo> find /api/items/query`.
 - `tag` takes the exact tag or a `prefix:*` glob. A bare `role:` matches nothing.
 - The index lives in `~/.cache/robotframework-mind/`, never in the repo. Files ignored by `.gitignore` are not searched. Files over 5 MB (docs JSON) or 50 MB (`.robot`, `.resource`) are skipped.
+- Every command-line and MCP lookup is appended to `lookups.jsonl` in the cache folder. `python -m robot_mind stats` prints the lookup count, the hit rate and the terms that found nothing. `ROBOT_MIND_NO_LOG=1` turns the log off.
 - Output is capped by `--limit` (default 20). Raise it before concluding that nothing else exists.
 
 ## Workflow
