@@ -2,16 +2,16 @@
 name: rf-maestro
 description: "Use first, before answering, for RF mobile tests with MaestroLibrary (Maestro, no Appium server). Not AppiumLibrary: rf-appium."
 license: Apache-2.0
-compatibility: Requires Python 3.12+, robotframework>=7.5, robotframework-maestrolibrary 1.x, the Maestro CLI and Java 17+ on PATH, adb for Android, and a running emulator, device or iOS simulator; robotcode[all]>=2.8 for the agent workflow.
+compatibility: Requires Python 3.12+, robotframework>=7.5, robotframework-maestrolibrary 1.1 or later, the Maestro CLI and Java 17+ on PATH, adb for Android, and a running emulator, device or iOS simulator; robotcode[all]>=2.8 for the agent workflow.
 metadata:
   author: ai94iq
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # MaestroLibrary Skill
 
 MaestroLibrary drives Android and iOS apps through the Maestro CLI. Its keyword names and `strategy=value` locators follow AppiumLibrary, but there is no Appium server and no capabilities to write.
-Verified against MaestroLibrary 1.0.2, Robot Framework 7.5.
+Written against MaestroLibrary 1.0.2, then updated for the 1.1.0 changes (resource-id matching, `Save Source`, `Source Should Match Baseline`, screenshot downscaling). Robot Framework 7.5.
 
 ## When to use
 
@@ -56,7 +56,7 @@ Search Settings
 
 | Situation | Use | Details |
 |---|---|---|
-| Find an element | `id=...` (whole resource-id), `text=...`, `accessibility_id=...`, `regex=...`, `point=50%,90%` | `references/locators.md` |
+| Find an element | `id=...` (whole resource-id or the part after its last `/`), `text=...`, `accessibility_id=...`, `regex=...`, `point=50%,90%` | `references/locators.md` |
 | Wait for a screen or element | `Wait Until Page Contains Element`, `Wait Until Element Is Visible`, `Wait Until Page Contains` | `references/waits-and-checks.md` |
 | Assert a state with retries | `Expect Element    <locator>    visible` (also `not visible`, `enabled`, `disabled`); `Expect Text    <text>    visible` | `references/waits-and-checks.md` |
 | Check the screen once, now | `Page Should Contain Element`, `Element Should Contain Text`, `Get Text` | `references/waits-and-checks.md` |
@@ -66,7 +66,7 @@ Search Settings
 | Permissions, location, orientation, dark mode | `Set Application Permissions`, `Set Location`, `Landscape`, `Set Dark Mode` | `references/device-state.md` |
 | Record a video or take a screenshot | `Start Screen Recording`, `Stop Screen Recording`, `Capture Page Screenshot`, `Screenshot Should Match` | `references/device-state.md` |
 | Run a Maestro flow file or Studio recording | `Run Flow    flows/login.yaml`, `python -m MaestroLibrary.flow2robot` | `references/flows-and-studio.md` |
-| Inspect the screen for locators | `Log Source`, `Get Source`, `Get Element Attribute` | `references/locators.md` |
+| Inspect the screen for locators | `Log Source`, `Get Source`, `Get Element Attribute`; `Save Source` and `Source Should Match Baseline` compare the view hierarchy with a saved one | `references/locators.md` |
 | A device or adb problem | `Execute Adb Shell`, `Set Maestro Timeout`, the `speed` import argument | `references/troubleshooting.md` |
 
 ## Agent workflow
@@ -85,6 +85,7 @@ Search Settings
 - **Locator prefixes are a short list** - `id=`, `text=`, `accessibility_id=`, `regex=`, `id_regex=` and `point=` work. A bare value means text. `xpath=`, `class=`, `android=`, `ios=`, `predicate=`, `chain=`, `css=` and `name=` have no Maestro equivalent and fail at once; use `id=` or `text=`.
 - **Swipe durations are time strings** - `Swipe` takes `duration=300ms`; a bare number is milliseconds, as in AppiumLibrary. `Swipe` arguments are keyword-only, so write `start_x=` and the others by name.
 - **Android-only keywords fail on iOS at once** - `Go Back`, `Press Key    Back`, `Set Airplane Mode`, `Execute Adb Shell` and `Is Keyboard Shown` do not work on the iOS simulator. Check `references/troubleshooting.md` before a cross-platform test.
+- **Screenshots are downscaled** - `Capture Page Screenshot` shrinks its image to 2000 px on the longer side, so a reference made with it never matches `Screenshot Should Match`.
 - **Screen recording is per flow** - Maestro ends its own recording with each flow, so `Stop Screen Recording` belongs in a teardown. `Start Screen Recording` is Android (adb) or iOS simulator only.
 - **Sessions leak** - a failed test leaves the app open. Close it with `Close All Applications` in Suite Teardown, or `Close Application` in Test Teardown for per-test sessions.
 
