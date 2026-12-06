@@ -36,7 +36,7 @@ For an agent that speaks MCP, install `robotframework-mind[mcp]` and register th
 claude mcp add robot-mind -- robot-mind-mcp --root <repo>
 ```
 
-To run it without installing, use `uvx --from "robotframework-mind[mcp]" robot-mind-mcp --root <repo>`.
+The server is listed in the MCP Registry as `io.github.ai94iq/robotframework-mind`. To run it without installing, use `uvx --from "robotframework-mind[mcp]" robot-mind-mcp --root <repo>`.
 
 Its `lookup` tool takes `command` (`ticket`, `kw`, `callers`, `tag` or `find`), `term` and `limit`; `lookup_stats` returns the hit rate.
 
